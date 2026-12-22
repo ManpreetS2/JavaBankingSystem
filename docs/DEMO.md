@@ -29,7 +29,7 @@ These credentials exist only for walkthroughs. They are not a production secret,
 
 1. Sign in with the demo user.
 2. On the Dashboard, point out the total balance, checking and savings cards, quick actions, and recent activity.
-3. Open Accounts. Select checking, then savings. Show Deposit, Withdraw, and Transfer next to the selected account.
+3. Open Accounts. Select checking, then savings. Show Deposit and Withdraw on the checking card, and Deposit and Transfer on the savings card.
 4. Open Transfer. Show the source account, available balance, destination, amount, and description. Cancel without submitting if you only need to show the form.
 5. Open Transactions. Search a description, change account or type, and show the detail panel and pagination.
 6. Open Settings. Show the read-only profile, then switch Light and Dark. The choice is remembered for the next launch.
