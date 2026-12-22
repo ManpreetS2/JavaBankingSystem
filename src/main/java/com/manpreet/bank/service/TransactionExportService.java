@@ -7,7 +7,7 @@ import com.manpreet.bank.repository.AccountRepository;
 import com.manpreet.bank.util.AccountNumberFormatter;
 import com.manpreet.bank.util.TransactionPresentation;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -109,11 +109,12 @@ public class TransactionExportService {
         long matching = transactionService.count(userId, pageOf(filter, 0));
         ensureWithinExportLimit(matching, maxExportRows);
 
-        List<Transaction> all = new ArrayList<>((int) matching);
+        // Keyed by id: a row written between two batches shifts later offsets, so a batch can repeat rows.
+        Map<Long, Transaction> all = new LinkedHashMap<>();
         int offset = 0;
         while (true) {
             List<Transaction> batch = transactionService.search(userId, pageOf(filter, offset));
-            all.addAll(batch);
+            batch.forEach(transaction -> all.putIfAbsent(transaction.getId(), transaction));
             // Guard against rows inserted between count and fetch.
             ensureWithinExportLimit(all.size(), maxExportRows);
             if (batch.size() < EXPORT_PAGE_SIZE) {
@@ -121,7 +122,7 @@ public class TransactionExportService {
             }
             offset += EXPORT_PAGE_SIZE;
         }
-        return all;
+        return List.copyOf(all.values());
     }
 
     private static TransactionFilter pageOf(TransactionFilter filter, int offset) {
