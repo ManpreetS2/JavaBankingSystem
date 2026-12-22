@@ -361,3 +361,32 @@
 .dialog-pane .label {
     -fx-text-fill: #F8FAFC;
 }
+
+/* Outranks the dialog label colour above so a rejected operation reads as an error. */
+.dialog-pane .label.error-text {
+    -fx-text-fill: #F87171;
+}
+
+/* Combo boxes: the default text is dark grey, which disappears on the dark field. */
+.combo-box > .list-cell {
+    -fx-text-fill: #F8FAFC;
+}
+
+.combo-box > .arrow-button > .arrow {
+    -fx-background-color: #CBD5E1;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #121824;
+    -fx-border-color: #334155;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: #121824;
+    -fx-text-fill: #F8FAFC;
+}
+
+.combo-box-popup .list-cell:filled:hover,
+.combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: #232F45;
+}

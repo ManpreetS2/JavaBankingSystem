@@ -361,3 +361,8 @@
 .dialog-pane .label {
     -fx-text-fill: #111827;
 }
+
+/* Outranks the dialog label colour above so a rejected operation reads as an error. */
+.dialog-pane .label.error-text {
+    -fx-text-fill: #DC2626;
+}

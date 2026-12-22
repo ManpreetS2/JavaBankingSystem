@@ -26,6 +26,7 @@ class ThemeStylesheetCoverageTest {
             ".date-picker-popup .day-cell {",
             ".date-picker-popup .day-cell:selected {",
             ".dialog-pane .label {",
+            ".dialog-pane .label.error-text {",
             ".button-primary:focus-visible {",
             ".transactions-table .table-row-cell:hover {",
             ".transactions-table .table-row-cell:focused {"
@@ -38,6 +39,14 @@ class ThemeStylesheetCoverageTest {
             for (String selector : REQUIRED_SELECTORS) {
                 assertTrue(css.contains(selector), theme + " is missing " + selector);
             }
+        }
+    }
+
+    @Test
+    void darkThemeKeepsComboBoxTextReadable() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/css", "theme-dark.css"));
+        for (String selector : List.of(".combo-box > .list-cell {", ".combo-box-popup .list-cell {")) {
+            assertTrue(css.contains(selector), "theme-dark.css is missing " + selector);
         }
     }
 }

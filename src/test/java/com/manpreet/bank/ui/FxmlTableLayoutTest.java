@@ -43,6 +43,16 @@ class FxmlTableLayoutTest {
         }
     }
 
+    @Test
+    void accountColumnIsWideEnoughToShowTheAccountDigits() throws IOException {
+        for (String table : tablesInScreens()) {
+            if (table.contains("fx:id=\"accountColumn\"")) {
+                assertTrue(columnDeclares(table, "accountColumn", "minWidth=\"170\""),
+                        "Account column needs minWidth=\"170\":\n" + firstLine(table));
+            }
+        }
+    }
+
     private static List<String> tablesInScreens() throws IOException {
         try (Stream<Path> files = Files.list(Path.of("src/main/resources/fxml"))) {
             return files.filter(path -> path.toString().endsWith(".fxml"))

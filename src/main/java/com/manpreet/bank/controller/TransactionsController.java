@@ -7,6 +7,7 @@ import com.manpreet.bank.service.TransactionFilter;
 import com.manpreet.bank.session.UserSession;
 import com.manpreet.bank.ui.AppAwareController;
 import com.manpreet.bank.ui.CsvExportTarget;
+import com.manpreet.bank.ui.DateFilterInput;
 import com.manpreet.bank.ui.PaginationState;
 import com.manpreet.bank.ui.SceneManager;
 import com.manpreet.bank.ui.TransactionRowViewModel;
@@ -19,6 +20,7 @@ import com.manpreet.bank.util.CurrencyFormatter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -153,8 +155,8 @@ public class TransactionsController implements AppAwareController, ShellAwareCon
         searchField.clear();
         accountFilter.getSelectionModel().selectFirst();
         typeFilter.getSelectionModel().selectFirst();
-        startDatePicker.setValue(null);
-        endDatePicker.setValue(null);
+        clearDate(startDatePicker);
+        clearDate(endDatePicker);
         clearStatus();
         clearDetails();
         applyFilters(true);
@@ -385,8 +387,20 @@ public class TransactionsController implements AppAwareController, ShellAwareCon
     }
 
     private TransactionFilter buildFilterWithoutPaging() {
-        LocalDate start = startDatePicker.getValue();
-        LocalDate end = endDatePicker.getValue();
+        LocalDate start;
+        LocalDate end;
+        try {
+            start = typedDate(startDatePicker);
+        } catch (DateTimeException e) {
+            showDateError("start", startDatePicker);
+            return null;
+        }
+        try {
+            end = typedDate(endDatePicker);
+        } catch (DateTimeException e) {
+            showDateError("end", endDatePicker);
+            return null;
+        }
         if (start != null && end != null && end.isBefore(start)) {
             showError("End date cannot be before start date.");
             return null;
@@ -403,6 +417,21 @@ public class TransactionsController implements AppAwareController, ShellAwareCon
                 PaginationState.PAGE_SIZE,
                 0
         );
+    }
+
+    private static LocalDate typedDate(DatePicker picker) {
+        return DateFilterInput.parse(picker.getEditor().getText(), picker.getConverter()).orElse(null);
+    }
+
+    private void showDateError(String which, DatePicker picker) {
+        String example = picker.getConverter().toString(LocalDate.of(LocalDate.now().getYear(), 1, 31));
+        showError("Enter the " + which + " date like " + example + ", or pick it from the calendar.");
+    }
+
+    private static void clearDate(DatePicker picker) {
+        picker.setValue(null);
+        // Text that never became a value stays in the editor unless it is cleared too.
+        picker.getEditor().clear();
     }
 
     private void showDetails(TransactionRowViewModel row) {
