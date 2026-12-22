@@ -116,6 +116,7 @@ Controllers do **not** contain SQL, hash passwords, or mutate balances directly.
 
 ### Database
 - `DatabaseManager` opens connections, enables `PRAGMA foreign_keys = ON`, and runs `executeInTransaction(...)`
+- `executeInTransaction` issues `BEGIN IMMEDIATE` / `COMMIT` / `ROLLBACK` as statements, so concurrent writers wait (up to the busy timeout) and a successful commit is never followed by another lock request
 - `DatabaseInitializer` creates tables/indexes and sets `PRAGMA user_version`
 
 ## Schema versioning
@@ -195,7 +196,7 @@ Search text normalization for filters uses `Locale.ROOT` for technical lowercase
 
 ## Atomic transfers
 
-A transfer runs inside one JDBC transaction:
+A transfer runs inside one database transaction:
 
 1. Validate source and destination ownership
 2. Ensure sufficient funds

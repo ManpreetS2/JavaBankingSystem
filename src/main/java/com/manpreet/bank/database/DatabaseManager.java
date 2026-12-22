@@ -9,7 +9,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Properties;
 import org.sqlite.Function;
 
 /**
@@ -52,11 +51,7 @@ public class DatabaseManager {
         ensureDataDirectory();
 
         String url = "jdbc:sqlite:" + databasePath.toAbsolutePath();
-        Properties properties = new Properties();
-        // Take the write lock when a transaction begins. A deferred transaction that reads first and
-        // writes later fails with SQLITE_BUSY, without waiting, if another writer got there in between.
-        properties.setProperty("transaction_mode", "IMMEDIATE");
-        Connection connection = DriverManager.getConnection(url, properties);
+        Connection connection = DriverManager.getConnection(url);
         try {
             enableForeignKeys(connection);
             registerFunctions(connection);
@@ -72,17 +67,26 @@ public class DatabaseManager {
     }
 
     /**
-     * Executes work on a single connection with auto-commit disabled.
+     * Executes work on a single connection inside one transaction.
      * Commits on success; rolls back on {@link SQLException} or {@link RuntimeException}.
+     *
+     * <p>The write lock is taken up front with {@code BEGIN IMMEDIATE}, so another writer makes this wait.
+     * A deferred transaction that reads first and writes later fails with SQLITE_BUSY, without waiting,
+     * if another writer got there in between.
+     *
+     * <p>The connection stays in JDBC auto-commit mode and the transaction is driven by SQL statements:
+     * in sqlite-jdbc, {@link Connection#commit()} immediately begins the next transaction, which can throw
+     * after the data is already saved. The work must not call {@code commit}, {@code rollback} or
+     * {@code setAutoCommit} on the connection.
      */
     public <T> T executeInTransaction(SqlTransactionWork<T> work) throws SQLException {
         Objects.requireNonNull(work, "work must not be null");
 
         try (Connection connection = getConnection()) {
-            connection.setAutoCommit(false);
+            execute(connection, "BEGIN IMMEDIATE");
             try {
                 T result = work.execute(connection);
-                connection.commit();
+                execute(connection, "COMMIT");
                 return result;
             } catch (SQLException exception) {
                 rollbackPreserving(connection, exception);
@@ -96,9 +100,15 @@ public class DatabaseManager {
 
     private void rollbackPreserving(Connection connection, Exception original) {
         try {
-            connection.rollback();
+            execute(connection, "ROLLBACK");
         } catch (SQLException rollbackException) {
             original.addSuppressed(rollbackException);
+        }
+    }
+
+    private static void execute(Connection connection, String sql) throws SQLException {
+        try (Statement statement = connection.createStatement()) {
+            statement.execute(sql);
         }
     }
 
