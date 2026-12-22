@@ -138,6 +138,12 @@ Seeding goes through the normal auth and account services. A finished seed is sa
 
 The same `-Dbank.demo.seed=true` flag works for a packaged app when you pass it as a Java option. A normal packaged launch does not seed data.
 
+The packaged app ignores `-D` flags typed after its name. On Linux, set them like this, with a disposable database:
+
+```bash
+JAVA_TOOL_OPTIONS="-Dbank.demo.seed=true -Dbank.db.path=/tmp/java-banking-packaged-demo.db" target/dist/BankingSystem/bin/BankingSystem
+```
+
 ## Tests
 
 ```bash
