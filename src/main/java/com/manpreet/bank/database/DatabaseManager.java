@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Properties;
 import org.sqlite.Function;
 
 /**
@@ -51,7 +52,11 @@ public class DatabaseManager {
         ensureDataDirectory();
 
         String url = "jdbc:sqlite:" + databasePath.toAbsolutePath();
-        Connection connection = DriverManager.getConnection(url);
+        Properties properties = new Properties();
+        // Take the write lock when a transaction begins. A deferred transaction that reads first and
+        // writes later fails with SQLITE_BUSY, without waiting, if another writer got there in between.
+        properties.setProperty("transaction_mode", "IMMEDIATE");
+        Connection connection = DriverManager.getConnection(url, properties);
         try {
             enableForeignKeys(connection);
             registerFunctions(connection);
