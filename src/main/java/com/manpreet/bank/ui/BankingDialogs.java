@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
@@ -163,6 +164,7 @@ public final class BankingDialogs {
             });
         });
 
+        focusOnShown(dialog, amountField);
         return dialog.showAndWait().filter(transferButton::equals).map(button -> true);
     }
 
@@ -263,7 +265,13 @@ public final class BankingDialogs {
             });
         });
 
+        focusOnShown(dialog, amountField);
         return dialog.showAndWait().filter(actionButton::equals).map(button -> true);
+    }
+
+    /** Starts the keyboard in the amount field instead of on a dialog button. */
+    private static void focusOnShown(Dialog<?> dialog, TextField field) {
+        dialog.setOnShown(event -> Platform.runLater(field::requestFocus));
     }
 
     /**

@@ -1,6 +1,6 @@
 # Java Banking System
 
-[![Build and test](https://github.com/ManpreetS2/JavaBankingSystem/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ManpreetS2/JavaBankingSystem/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/ManpreetS2/JavaBankingSystem?label=latest%20release)](https://github.com/ManpreetS2/JavaBankingSystem/releases/tag/v1.0.0) ![Java 21](https://img.shields.io/badge/Java-21-blue) ![Tests](https://img.shields.io/badge/tests-197%20passing-brightgreen)
+[![Build and test](https://github.com/ManpreetS2/JavaBankingSystem/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ManpreetS2/JavaBankingSystem/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/ManpreetS2/JavaBankingSystem?label=latest%20release)](https://github.com/ManpreetS2/JavaBankingSystem/releases/tag/v1.0.0) ![Java 21](https://img.shields.io/badge/Java-21-blue) ![Tests](https://img.shields.io/badge/tests-209%20passing-brightgreen)
 
 **A local desktop banking simulation built with Java 21, JavaFX, SQLite, and Maven.**
 
@@ -32,7 +32,7 @@ The packaged download is a macOS app image, not a Windows or Linux installer. Ot
 - Searchable, filterable transactions with pagination and CSV export
 - Light and dark themes, remembered between launches
 - Downloadable macOS app image and a 70-second demo video
-- 197 automated tests
+- 209 automated tests
 
 ## What this project demonstrates
 
@@ -97,7 +97,7 @@ flowchart TD
 - JavaFX 21
 - Maven
 - SQLite (Xerial JDBC)
-- JUnit 5
+- JUnit 6
 - FXML and CSS
 
 ## Run locally
@@ -150,7 +150,7 @@ JAVA_TOOL_OPTIONS="-Dbank.demo.seed=true -Dbank.db.path=/tmp/java-banking-packag
 mvn clean test
 ```
 
-197 automated tests cover banking journeys, ownership, export limits, schema safeguards, path resolution, UI presentation, theme preference persistence, and demo seeding. Integration tests use JUnit `@TempDir` databases. Remaining manual checks: [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
+209 automated tests cover banking journeys, ownership, export limits, schema safeguards, path resolution, UI presentation, theme preference persistence, and demo seeding. Integration tests use JUnit `@TempDir` databases. Remaining manual checks: [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 
 ## Build a desktop package
 
